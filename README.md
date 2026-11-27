@@ -12,6 +12,7 @@ Eine kleine Sammlung persönlicher Web-Tools und Scripts von **ColtigerV2**.
 | Geschwindigkeitsrechner | Berechnet die neue Geschwindigkeit bei gleicher Pumpe anhand von Stärke 1, Geschwindigkeit 1 und Stärke 2. | [Öffnen](https://ColtigerV2.github.io/toolbox/scripts/speed-calculator/) |
 | Stempelzeiten | Lokaler Arbeitszeit-Tracker mit CSV-Export und JSON-Backup. | [Öffnen](https://ColtigerV2.github.io/toolbox/scripts/time-tracker/) |
 | Rollenberechnung | Berechnet Rollendurchmesser, Rollenlänge und Rollengewicht. | [Öffnen](https://ColtigerV2.github.io/toolbox/scripts/roll-calculator/) |
+| Inventur-Scanner | Barcodes mit einer lokal geladenen CSV abgleichen und Funde für die Papierliste merken. | [Öffnen](https://coltigerv2.github.io/toolbox/scripts/inventur-scanner/) |
 
 ## Code-Pfade
 
@@ -22,6 +23,7 @@ scripts/changeover-assistant/
 scripts/speed-calculator/
 scripts/time-tracker/
 scripts/roll-calculator/
+scripts/inventur-scanner/
 ```
 
 ## Hinweis
