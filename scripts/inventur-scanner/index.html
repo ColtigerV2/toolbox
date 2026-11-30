@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Inventurpositionen per Barcode finden und zur Übertragung auf Papier merken.">
+<meta name="description" content="Inventurpositionen scannen, Stückzahlen erfassen und neue Artikel separat ergänzen.">
 <title>Inventur-Scanner</title>
 <style>
 :root{font-family:system-ui,sans-serif;color:#e7edf6;background:#101922;color-scheme:dark;--muted:#adc0d3;--accent:#b7f665;--line:#314357}
@@ -15,13 +15,14 @@ button[disabled]{cursor:default;opacity:.5}.primary{display:block;width:100%;min
 input[type=text]{font:inherit;min-width:0;flex:1;background:#101922;color:inherit;border:1px solid #425c75;border-radius:10px;padding:10px;font-size:16px}
 #result{min-height:58px;border-left:4px solid #546a80}#result[data-kind=hit]{border-color:var(--accent);background:#213521}#result[data-kind=repeat]{border-color:#ffd176}#result[data-kind=missing],#result[data-kind=invalid]{border-color:#ff8b83}
 #result h2{margin-bottom:3px}.barcode{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
-.view{position:relative;background:#0a1017;border-radius:11px;overflow:hidden}video{display:block;width:100%;max-height:37vh;object-fit:contain}.guide{pointer-events:none;position:absolute;left:11%;right:11%;top:50%;border-top:2px solid #c1ef9d;box-shadow:0 0 3px #142018}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}summary{cursor:pointer;font-weight:750;padding:10px 0}ol{padding:0;list-style:none;margin:5px 0}li{padding:10px 0;border-top:1px solid var(--line);line-height:1.35}.tag{color:var(--muted);font-size:14px}
-@media print{:root{color:#000;background:#fff;color-scheme:light}main{max-width:none;padding:0}#setup,#camera,#result,#notice,.controls,.noprint{display:none!important}.panel{background:white;color:black;border:0;padding:0}li{border-color:#aaa;break-inside:avoid}.tag,.muted{color:#333}}
+.view{position:relative;background:#0a1017;border-radius:11px;overflow:hidden}video{display:block;width:100%;max-height:37vh;object-fit:contain}.guide{pointer-events:none;position:absolute;left:11%;right:11%;top:50%;border-top:2px solid #c1ef9d;box-shadow:0 0 3px #142018}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}ol{padding:0;list-style:none;margin:5px 0}li{padding:10px 0;border-top:1px solid var(--line);line-height:1.35}.tag{color:var(--muted);font-size:14px}
+.stock-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.amount{display:grid;grid-template-columns:auto auto;gap:4px;align-items:center;justify-content:end;font-variant-numeric:tabular-nums}.amount input{width:4.6rem;text-align:right;min-height:42px}.unit{font-size:13px;color:var(--muted)}.printQty{display:none}.remove{grid-column:1/-1;padding:4px 6px;font-size:12px;min-height:30px}.newName{max-width:100%;margin-top:6px}.newName+.tag{display:none}#qtyForm input{max-width:7rem}#qtyForm label{font-weight:750}#newSection{margin-top:20px}
+@media print{.printQty{display:inline}.amount input,.amount .unit,.remove,.newName{display:none}.newName+.tag{display:block}:root{color:#000;background:#fff;color-scheme:light}main{max-width:none;padding:0}#setup,#camera,#result,#notice,.controls,.noprint{display:none!important}.panel{background:white;color:black;border:0;padding:0}li{border-color:#aaa;break-inside:avoid}.tag,.muted{color:#333}}
 </style>
-<script defer src="zxing.min.js"></script><script defer src="core.js"></script><script defer src="app.js"></script>
+<script defer src="zxing.min.js"></script><script defer src="core.js"></script><script defer src="app.js?v=2"></script>
 </head>
 <body><main>
-<header><div class="kicker">INVENTUR</div><h1>Inventur-Scanner</h1><p class="muted">Scannen, Fund merken, später auf Papier abhaken.</p></header>
+<header><div class="kicker">INVENTUR</div><h1>Inventur-Scanner</h1><p class="muted">Scannen und Stückzahlen erfassen. Die Lagerspiegel-Reihenfolge bleibt unverändert.</p></header>
 <section id="setup" class="panel">
 <div class="row spread"><span id="listState" class="count">Noch keine Liste geladen</span>
 <label class="fileButton"><span id="importLabel">Lagerspiegel laden</span><input id="file" type="file" accept=".csv,text/csv,text/plain"></label></div>
@@ -30,15 +31,16 @@ input[type=text]{font:inherit;min-width:0;flex:1;background:#101922;color:inheri
 <section id="camera" class="panel">
 <button type="button" class="primary" id="start" disabled>Barcode scannen</button>
 <div id="live" class="group" hidden><div class="view"><video id="video" playsinline muted autoplay></video><span class="guide"></span></div><div class="row spread group"><span id="cameraState">Kamera wird geöffnet …</span><button id="stop" type="button">Schließen</button></div></div>
-<form id="manual" class="row group"><label for="code" class="sr">Charge</label><input id="code" type="text" inputmode="numeric" autocomplete="off" placeholder="Charge eintippen oder einfügen"><button id="lookup" type="submit" disabled>Prüfen</button></form>
+<form id="manual" class="row group"><label for="code" class="sr">Charge</label><input id="code" type="text" inputmode="numeric" autocomplete="off" placeholder="Charge eintippen oder einfügen"><button id="lookup" type="submit" disabled>Erfassen</button></form>
 </section>
-<section class="panel" id="result" role="status" aria-live="polite"><h2 id="resultTitle">Bereit</h2><p id="resultText" class="muted">Zuerst den Lagerspiegel laden.</p></section>
+<section class="panel" id="result" role="status" aria-live="polite"><h2 id="resultTitle">Bereit</h2><p id="resultText" class="muted">Zuerst den Lagerspiegel laden.</p>
+<form id="qtyForm"><div id="resultQty" class="row group" hidden><label for="editQty">Stückzahl</label><input id="editQty" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><button>Übernehmen</button></div></form></section>
 <p id="notice" class="muted" role="status"></p>
 <section class="panel" id="report">
-<h2>Papierabgleich</h2>
-<p id="totals" class="count">0 Funde</p>
-<p class="muted">In Druckreihenfolge. Vor dem Abhaken die Charge auf dem Ausdruck vergleichen. Ein Fund ist keine bestätigte Stückzahl.</p>
-<div class="row group controls"><button id="print" disabled>Drucken / PDF</button><button id="copy" disabled>Funde kopieren</button><button id="undo" disabled>Letzten Fund zurücknehmen</button></div>
-<details id="foundSection" open><summary id="foundTitle">Gefunden</summary><ol id="foundList"></ol></details>
-<details class="noprint"><summary id="openTitle">Noch offen</summary><ol id="openList"></ol></details>
+<h2>Inventurliste</h2>
+<p class="muted">Originalreihenfolge · „–“ = noch nicht gezählt. „0“ = gezählt, nichts vorhanden.</p>
+<p id="legacy" class="muted" hidden>Aus der alten Version sind Funde gespeichert, aber noch keine Stückzahlen. Bitte Stückzahlen neu erfassen.</p>
+<div class="row group controls"><button id="print" disabled>Drucken / PDF</button><button id="copy" disabled>Liste kopieren</button><button id="undo" disabled>Letzte Änderung rückgängig</button></div>
+<ol id="stockList"></ol>
+<section id="newSection"><h2>Neu dazu</h2><p id="noNew" class="muted">Noch keine neuen Artikel erfasst.</p><ol id="newList"></ol></section>
 </section></main></body></html>
