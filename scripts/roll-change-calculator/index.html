@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Mobiler Rechner für automatische Rollenwechsel-Zeiten." />
   <meta name="theme-color" content="#22c55e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon.svg" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <main class="app-shell">
@@ -68,18 +68,18 @@
       <button class="secondary" id="notifyButton">Benachrichtigung aktivieren</button>
     </section>
 
-    <section class="results">
-      <div>
+    <section class="results" id="rollResults">
+      <div class="duration-panel">
         <span>Laufzeit Rolle</span>
         <strong id="durationResult">-</strong>
         <small>hh:mm:ss</small>
       </div>
-      <div>
+      <div class="countdown-panel">
         <span>Countdown</span>
         <strong id="countdownResult">-</strong>
         <small>bis Wechsel</small>
       </div>
-      <div>
+      <div class="next-change-panel">
         <span>Nächster Wechsel</span>
         <strong id="changeResult">-</strong>
         <small>Uhr</small>
@@ -90,7 +90,7 @@
       <h2>Status</h2>
       <p id="statusText">Noch keine Berechnung gestartet.</p>
       <p class="hint">
-        Sobald ein Wechselzeitpunkt erreicht ist, springt die App automatisch auf den nächsten Wechsel weiter.
+        Sobald ein Wechselzeitpunkt erreicht ist, springt die App automatisch auf den nächsten Wechsel weiter. Bei laufendem Countdown das Handy quer drehen, um die Großanzeige zu öffnen.
       </p>
     </section>
 
@@ -102,6 +102,6 @@
     </section>
   </main>
 
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>
