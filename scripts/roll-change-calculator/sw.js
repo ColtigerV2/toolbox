@@ -2,8 +2,8 @@ const CACHE_NAME = 'roll-change-calculator-v13';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=12',
-  './script.js?v=12',
+  './style.css?v=13',
+  './script.js?v=13',
   './manifest.json',
   './icons/icon.svg'
 ];
