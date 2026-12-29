@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon.svg" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
   <main class="app-shell">
@@ -28,6 +28,15 @@
       <h2>Eingabe</h2>
       <p class="hint">Der Wechselzeitpunkt darf auch in der Vergangenheit liegen. Die App rechnet automatisch in Rollenintervallen weiter.</p>
       <div class="grid two">
+        <label class="wide-field">
+          Maschine
+          <select id="machine">
+            <option value="">Bitte auswählen</option>
+            <option value="B5">B5</option>
+            <option value="B6">B6</option>
+          </select>
+          <small id="machineFactor" class="hint" aria-live="polite">Bitte Maschine auswählen.</small>
+        </label>
         <label class="wide-field">
           Bekannter Wechselzeitpunkt: Datum
           <input id="startDate" type="date" />
@@ -88,11 +97,11 @@
     <section class="card formula-card">
       <h2>Rechenbasis</h2>
       <p>Laufzeit Rolle = Rollenlänge ÷ korrigierte Geschwindigkeit</p>
-      <p>Die angezeigte Geschwindigkeit wird intern mit 0,991 multipliziert, um den beobachteten Maschinenversatz auszugleichen.</p>
+      <p>Die angezeigte Geschwindigkeit wird mit dem Korrekturfaktor der gewählten Maschine multipliziert. B5: 0,99726 (vorläufig aus fünf Rollenlaufzeiten); B6: 0,991.</p>
       <p>Nächster Wechsel = erster Wechselzeitpunkt in der Zukunft auf Basis des bekannten Wechselzeitpunkts</p>
     </section>
   </main>
 
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>
