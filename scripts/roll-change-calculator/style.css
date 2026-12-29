@@ -256,3 +256,82 @@ tr:last-child td {
 select {
   color-scheme: dark;
 }
+
+
+/* Mobile landscape display: reuse the existing live countdown. */
+@media (orientation: landscape) and (max-height: 600px) {
+  body.countdown-running {
+    overflow: hidden;
+    background: #0b1210;
+  }
+
+  body.countdown-running .app-shell > :not(.results) {
+    display: none;
+  }
+
+  body.countdown-running .results {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    margin: 0;
+    padding: 8px 16px;
+    padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 2vh, 12px);
+    background: #0b1210;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  body.countdown-running .results::before {
+    content: attr(data-machine) " · ROLLENWECHSEL";
+    color: var(--muted);
+    font-size: clamp(12px, 4vh, 22px);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  body.countdown-running .results div {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body.countdown-running .results .duration-panel,
+  body.countdown-running .countdown-panel span,
+  body.countdown-running .countdown-panel small {
+    display: none;
+  }
+
+  body.countdown-running #countdownResult {
+    margin: 0;
+    color: #bbf7d0;
+    font-size: min(18vw, 46vh);
+    font-size: min(18vw, 46dvh);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  body.countdown-running .next-change-panel {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.45em;
+    font-size: clamp(14px, 5vh, 28px);
+  }
+
+  body.countdown-running #changeResult {
+    margin: 0;
+    font-size: inherit;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
