@@ -1,6 +1,33 @@
 const $ = (id) => document.getElementById(id);
 
-const SPEED_CORRECTION_FACTOR = 0.991;
+const MACHINE_FACTORS = Object.freeze({ B5: 0.99726, B6: 0.991 });
+const MACHINE_STORAGE_KEY = 'roll-change-calculator-machine';
+const machineInput = $('machine');
+
+const selectedMachine = () => machineInput ? machineInput.value : 'B6';
+const getMachineFactor = () => {
+  const machine = selectedMachine();
+  if (!Object.hasOwn(MACHINE_FACTORS, machine)) {
+    throw new Error('Bitte zuerst eine Maschine auswählen.');
+  }
+  return MACHINE_FACTORS[machine];
+};
+
+const updateMachineHint = () => {
+  const machine = selectedMachine();
+  if (!$('machineFactor')) return;
+  $('machineFactor').textContent = Object.hasOwn(MACHINE_FACTORS, machine)
+    ? 'Korrekturfaktor: ' + String(MACHINE_FACTORS[machine]).replace('.', ',')
+    : 'Bitte Maschine auswählen.';
+};
+
+if (machineInput) {
+  try {
+    const saved = localStorage.getItem(MACHINE_STORAGE_KEY);
+    if (Object.hasOwn(MACHINE_FACTORS, saved)) machineInput.value = saved;
+  } catch {}
+  updateMachineHint();
+}
 
 let reminderTimers = [];
 let countdownTimer = null;
@@ -97,13 +124,17 @@ const getNextChangeTime = (knownChangeTime, durationSeconds) => {
 const calculateRollChange = () => {
   const knownChangeTime = readKnownChangeDate();
   const displayedSpeed = readNumber('speed', 'Geschwindigkeit');
-  const effectiveSpeed = displayedSpeed * SPEED_CORRECTION_FACTOR;
+  const machine = selectedMachine();
+  const correctionFactor = getMachineFactor();
+  const effectiveSpeed = displayedSpeed * correctionFactor;
   const targetLength = readNumber('targetLength', 'Rollenlänge');
 
   const durationSeconds = (targetLength / effectiveSpeed) * 60;
   const changeTime = getNextChangeTime(knownChangeTime, durationSeconds);
 
   lastCalculation = {
+    machine,
+    correctionFactor,
     knownChangeTime,
     displayedSpeed,
     effectiveSpeed,
@@ -114,7 +145,7 @@ const calculateRollChange = () => {
 
   $('durationResult').textContent = formatDuration(durationSeconds);
   $('changeResult').textContent = formatTime(changeTime);
-  $('statusText').textContent = `Automatik aktiv. Nächster Rollenwechsel um ${formatTime(changeTime)} Uhr. Intern gerechnet mit ${formatSpeed(effectiveSpeed)} m/min.`;
+  $('statusText').textContent = `${machine}: Automatik aktiv. Nächster Rollenwechsel um ${formatTime(changeTime)} Uhr. Intern gerechnet mit ${formatSpeed(effectiveSpeed)} m/min.`;
   startCountdown();
 
   if (notificationEnabled) {
@@ -139,7 +170,7 @@ const updateCountdown = () => {
 
     lastCalculation.changeTime = new Date(lastCalculation.changeTime.getTime() + lastCalculation.durationSeconds * 1000);
     $('changeResult').textContent = formatTime(lastCalculation.changeTime);
-    $('statusText').textContent = `Wechsel erreicht. Nächster Rollenwechsel um ${formatTime(lastCalculation.changeTime)} Uhr. Intern gerechnet mit ${formatSpeed(lastCalculation.effectiveSpeed)} m/min.`;
+    $('statusText').textContent = `${lastCalculation.machine}: Wechsel erreicht. Nächster Rollenwechsel um ${formatTime(lastCalculation.changeTime)} Uhr. Intern gerechnet mit ${formatSpeed(lastCalculation.effectiveSpeed)} m/min.`;
 
     if (notificationEnabled) {
       scheduleDirectReminder(lastCalculation);
@@ -202,15 +233,40 @@ const enableNotifications = async () => {
       await Notification.requestPermission();
     }
 
+    if (lastCalculation !== calculation) return;
     notificationEnabled = true;
     scheduleDirectReminder(calculation);
-    $('statusText').textContent = `Benachrichtigung aktiv. Nächster Wechsel ${formatTime(calculation.changeTime)} Uhr. Intern gerechnet mit ${formatSpeed(calculation.effectiveSpeed)} m/min.`;
+    $('statusText').textContent = `${calculation.machine}: Benachrichtigung aktiv. Nächster Wechsel ${formatTime(calculation.changeTime)} Uhr. Intern gerechnet mit ${formatSpeed(calculation.effectiveSpeed)} m/min.`;
   } catch (error) {
     alert(error.message);
   }
 };
 
 $('notifyButton').addEventListener('click', enableNotifications);
+
+if (machineInput) {
+  machineInput.addEventListener('change', () => {
+    try {
+      if (Object.hasOwn(MACHINE_FACTORS, selectedMachine())) {
+        localStorage.setItem(MACHINE_STORAGE_KEY, selectedMachine());
+      } else {
+        localStorage.removeItem(MACHINE_STORAGE_KEY);
+      }
+    } catch {}
+    updateMachineHint();
+    if (countdownTimer !== null) clearInterval(countdownTimer);
+    countdownTimer = null;
+    clearReminders();
+    lastCalculation = null;
+    notificationEnabled = false;
+    $('durationResult').textContent = '-';
+    $('countdownResult').textContent = '-';
+    $('changeResult').textContent = '-';
+    $('statusText').textContent = selectedMachine()
+      ? selectedMachine() + ' ausgewählt. Wechselzeitpunkt und Eingaben prüfen, dann Countdown neu starten.'
+      : 'Bitte eine Maschine auswählen.';
+  });
+}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
