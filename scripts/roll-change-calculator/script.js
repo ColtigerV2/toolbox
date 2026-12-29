@@ -146,6 +146,9 @@ const calculateRollChange = () => {
   $('durationResult').textContent = formatDuration(durationSeconds);
   $('changeResult').textContent = formatTime(changeTime);
   $('statusText').textContent = `${machine}: Automatik aktiv. Nächster Rollenwechsel um ${formatTime(changeTime)} Uhr. Intern gerechnet mit ${formatSpeed(effectiveSpeed)} m/min.`;
+  const results = $('rollResults');
+  if (results) results.dataset.machine = machine;
+  document.body.classList.add('countdown-running');
   startCountdown();
 
   if (notificationEnabled) {
@@ -258,6 +261,7 @@ if (machineInput) {
     countdownTimer = null;
     clearReminders();
     lastCalculation = null;
+    document.body.classList.remove('countdown-running');
     notificationEnabled = false;
     $('durationResult').textContent = '-';
     $('countdownResult').textContent = '-';
